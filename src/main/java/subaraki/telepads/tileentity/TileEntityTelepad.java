@@ -2,7 +2,7 @@ package subaraki.telepads.tileentity;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -128,7 +129,7 @@ public class TileEntityTelepad extends BlockEntity {
         this.isPublic = compound.getBoolean("public");
 
         if (dim != null && !dim.isEmpty())
-            dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation(dim));
+            dimension = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dim));
     }
 
     private CompoundTag writeToSave(CompoundTag compound) {
@@ -184,8 +185,8 @@ public class TileEntityTelepad extends BlockEntity {
                             data.counter--;
                         } else if (data.getCounter() == 0 && !data.isInTeleportGui()) {
                             if (level.dimension().equals(Level.END) && ConfigData.allowDragonBlocking) {
-                                if (level instanceof ServerLevel) {
-                                    if (!((ServerLevel) level).getDragons().isEmpty()) {
+                                if (level instanceof ServerLevel serverLevel) {
+                                    if (!serverLevel.getEntities(EntityType.ENDER_DRAGON, entity -> true).isEmpty()) {
                                         data.setCounter(TelepadData.getMaxTime());
 
                                         playerOnPad.displayClientMessage(
@@ -205,7 +206,7 @@ public class TileEntityTelepad extends BlockEntity {
                                 if (tp_locations.length > 0 && tp_locations.length >= index) {
                                     CoordinateHandler coords = new CoordinateHandler((ServerLevel) level, tp_locations[index]);
                                     ResourceLocation dimension = coords.getDimension();
-                                    if (!playerOnPad.level.dimension().location().equals(dimension)) {
+                                    if (!playerOnPad.level().dimension().location().equals(dimension)) {
                                         MinecraftServer server = playerOnPad.getServer();
 
                                         ResourceKey<Level> dim_key = null;
@@ -248,7 +249,7 @@ public class TileEntityTelepad extends BlockEntity {
 
         if (level != null && isStandingOnPlatform != onPlatform) { //only run if the value needs to change
             isStandingOnPlatform = onPlatform;
-            level.blockUpdated(getBlockPos(), TelepadBlocks.TELEPAD.get());
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
         }
     }
 
@@ -257,7 +258,7 @@ public class TileEntityTelepad extends BlockEntity {
 
         TelepadData.get(player).ifPresent(data -> {
 
-            ServerLevel world = (ServerLevel) player.level;
+            ServerLevel world = (ServerLevel) player.level();
             WorldDataHandler save = WorldDataHandler.get(world);
 
             List<TelepadEntry> allTelepads = save.getEntries();

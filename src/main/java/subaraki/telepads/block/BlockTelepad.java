@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -65,7 +65,11 @@ public class BlockTelepad extends BaseEntityBlock implements SimpleWaterloggedBl
     private static final VoxelShape shapeEast = Shapes.create(new AABB(0D, 0.0D, 0.32D, 1.22D, 0.15D, .68D));
     private static final VoxelShape shapeWest = Shapes.create(new AABB(0D, 0.0D, 0.32D, -.22D, 0.15D, .68D));
     private static final VoxelShape FULLSHAPE = Shapes.or(shapeWest, shapeEast, shapeSouth, shapeNorth, shape);
-    private static final Properties PROPERTIES = Properties.of(Material.GLASS).strength(5F, Float.MAX_VALUE).sound(SoundType.GLASS).requiresCorrectToolForDrops().noOcclusion();
+    private static final Properties PROPERTIES = BlockBehaviour.Properties.of()
+            .strength(5F, Float.MAX_VALUE)
+            .sound(SoundType.GLASS)
+            .requiresCorrectToolForDrops()
+            .noOcclusion();
     private final Component textPublicRod;
     private final Component textPublicRodPrivate;
     private final Component textPublicRodPublic;
@@ -355,17 +359,12 @@ public class BlockTelepad extends BaseEntityBlock implements SimpleWaterloggedBl
 
     private void dropPad(Level world, TileEntityTelepad telepad, BlockPos pos) {
 
-        ItemEntity itemEntity = new ItemEntity(EntityType.ITEM, world);
-        itemEntity.setPos(pos.getX(), pos.getY(), pos.getZ());
-
         ItemStack stack = new ItemStack(TelepadBlocks.TELEPAD.get());
         CompoundTag nbt = new CompoundTag();
         nbt.putInt("colorBase", telepad.getColorArrow());
         nbt.putInt("colorFrame", telepad.getColorFeet());
         stack.setTag(nbt);
-
-        itemEntity.setItem(stack);
-        world.addFreshEntity(itemEntity);
+        world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), stack));
     }
 
     @Override
