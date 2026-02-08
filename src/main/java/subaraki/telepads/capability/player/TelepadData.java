@@ -186,12 +186,12 @@ public class TelepadData {
     // screen id to update data in current gui screen
     public void commandWhitelist(String command) {
 
-        if (player.level.isClientSide) {
+        if (player.level().isClientSide) {
             Telepads.log.error("Tried handling commands on the client side.");
             return;
         }
 
-        MinecraftServer serverWorld = player.level.getServer();
+        MinecraftServer serverWorld = player.level().getServer();
 
         // player names are minimum 3 characters
         if (command.length() > 2) {

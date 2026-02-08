@@ -49,7 +49,7 @@ public class ItemEnderBead extends Item {
                 return super.use(world, player, hand); // pass
             }
 
-            ResourceKey<Level> dim = player.level.dimension();
+            ResourceKey<Level> dim = player.level().dimension();
 
             locations.stream().filter(filter -> filter.dimensionID == dim && filter.canUse(player.getUUID()) && !filter.isPowered)
                     .forEach(thisDim::add);

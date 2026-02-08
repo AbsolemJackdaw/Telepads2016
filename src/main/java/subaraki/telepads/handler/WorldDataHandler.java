@@ -28,14 +28,14 @@ public class WorldDataHandler extends SavedData {
     }
 
     public WorldDataHandler(CompoundTag nbt) {
-        load(nbt);
+        loadData(nbt);
     }
 
     public static WorldDataHandler get(LevelAccessor world) {
 
         ServerLevel overworld = ((ServerLevel) world).getServer().getLevel(Level.OVERWORLD);
         if (overworld != null) {
-            return overworld.getDataStorage().computeIfAbsent(WorldDataHandler::new, WorldDataHandler::new, TELEPADS_WORLD_SAVE_DATA);
+            return overworld.getDataStorage().computeIfAbsent(WorldDataHandler::load, WorldDataHandler::new, TELEPADS_WORLD_SAVE_DATA);
         } else {
             Telepads.log.warn("**************");
             Telepads.log.warn("WorldSave Wasn't found ! This may be an error.");
@@ -45,7 +45,14 @@ public class WorldDataHandler extends SavedData {
         }
     }
 
-    public void load(CompoundTag nbt) {
+    public static WorldDataHandler load(CompoundTag nbt) {
+
+        WorldDataHandler handler = new WorldDataHandler();
+        handler.loadData(nbt);
+        return handler;
+    }
+
+    public void loadData(CompoundTag nbt) {
 
         ArrayList<TelepadEntry> entryList = new ArrayList<TelepadEntry>();
         ListTag taglist = nbt.getList("entries", 10);

@@ -59,7 +59,7 @@ public class SPacketAddTelepadToWorld implements IPacketBase {
             Player player = context.get().getSender();
             if (player != null) {
 
-                WorldDataHandler wdh = WorldDataHandler.get(player.level);
+                WorldDataHandler wdh = WorldDataHandler.get(player.level());
 
                 TelepadEntry old_entry = wdh.getEntryForLocation(entry.position, entry.dimensionID);
 
@@ -75,7 +75,7 @@ public class SPacketAddTelepadToWorld implements IPacketBase {
                     wdh.updateEntry(old_entry, entry);
                 }
 
-                wdh.setDirty(true);
+                wdh.setDirty();
             }
         });
 

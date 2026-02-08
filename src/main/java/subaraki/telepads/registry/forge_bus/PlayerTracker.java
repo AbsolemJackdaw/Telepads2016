@@ -24,7 +24,7 @@ public class PlayerTracker {
 
             TelepadData.get(player).ifPresent(data -> {
 
-                if (!(event.getEntity().level.getBlockEntity(event.getEntity().blockPosition()) instanceof TileEntityTelepad te)) {
+                if (!(event.getEntity().level().getBlockEntity(event.getEntity().blockPosition()) instanceof TileEntityTelepad te)) {
                     if (data.getCounter() != TelepadData.getMaxTime())
                         data.setCounter(TelepadData.getMaxTime());
                     if (data.isInTeleportGui())

@@ -142,7 +142,7 @@ public class SPacketTeleport implements IPacketBase {
 
         context.get().enqueueWork(() -> {
             ServerPlayer player = context.get().getSender();
-            WorldDataHandler wdh = WorldDataHandler.get(player.level);
+            WorldDataHandler wdh = WorldDataHandler.get(player.level());
 
             TelepadData.get(player).ifPresent(data -> {
                 data.setInTeleportGui(false);
@@ -156,7 +156,7 @@ public class SPacketTeleport implements IPacketBase {
                     return;
                 }
 
-                if (goTo.dimensionID.equals(player.level.dimension())) {
+                if (goTo.dimensionID.equals(player.level().dimension())) {
                     if (force) {
                         if (teleportPenalty(player)) {
                             Teleport.teleportEntityInsideSameDimension(player, destination);
@@ -166,7 +166,7 @@ public class SPacketTeleport implements IPacketBase {
 
                     if (wdh.contains(goTo)) {
                         if (!goTo.isPowered) {
-                            if (destination_dimension_id.equals(player.level.dimension())) {
+                            if (destination_dimension_id.equals(player.level().dimension())) {
                                 if (teleportPenalty(player)) {
                                     Teleport.teleportEntityInsideSameDimension(player, destination);
                                 }
