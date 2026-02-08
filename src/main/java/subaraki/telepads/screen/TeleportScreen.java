@@ -5,13 +5,13 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix4f;
+import org.joml.Matrix4f;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -76,48 +76,51 @@ public class TeleportScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack stack, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
         if (minecraft == null)
             return;
 
+        PoseStack stack = guiGraphics.pose();
         stack.pushPose();
         RenderSystem.setShader(GameRenderer::getRendertypeEndPortalShader);
         MultiBufferSource.BufferSource source = minecraft.renderBuffers().bufferSource();
         this.renderCube(stack, source.getBuffer(RenderType.endPortal()));
         //get buffer , draw in it, and END it. if you dont end the buffer, nothing gets drawn and the data gets wiped on next frame draw.
         source.endBatch();
-        RenderSystem.disableTexture();
         stack.popPose();
 
-        fill(stack, startX, startY, width - startX, height - startY, 0x0055444444);
+        guiGraphics.fill(startX, startY, width - startX, height - startY, 0x0055444444);
 
         Window window = minecraft.getWindow();
         int scale = (int) window.getGuiScale();
         RenderSystem.enableScissor(startX * scale, startY * scale, width * scale, (height - (startY * 2)) * scale);
-        super.render(stack, mouseX, mouseY, partialTicks);
+        super.render(guiGraphics, mouseX, mouseY, partialTicks);
         RenderSystem.disableScissor();
 
         if (!this.renderables.isEmpty()) {
-            drawFakeScrollBar(stack);
+            drawFakeScrollBar(guiGraphics);
         }
 
-        dimensionIndicator.render(stack, mouseX, mouseY, partialTicks);
+        dimensionIndicator.render(guiGraphics, mouseX, mouseY, partialTicks);
 
-        unscrollables.forEach(b -> b.render(stack, mouseX, mouseY, partialTicks));
+        unscrollables.forEach(b -> b.render(guiGraphics, mouseX, mouseY, partialTicks));
 
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double mouseScroll) {
 
+        if (renderables.isEmpty())
+            return super.mouseScrolled(mouseX, mouseY, mouseScroll);
+
         int index = renderables.size() > 0 ? renderables.size() - 1 : 0;
 
         if (renderables.get(index) instanceof AbstractWidget last && renderables.get(0) instanceof AbstractWidget first) {
 
-            int forsee_bottom_limit = (int) (last.y + last.getHeight() + (mouseScroll * 16));
+            int forsee_bottom_limit = (int) (last.getY() + last.getHeight() + (mouseScroll * 16));
             int bottom_limit = height - startY - last.getHeight();
 
-            int forsee_top_limit = (int) (first.y - 15 + mouseScroll * 16);
+            int forsee_top_limit = (int) (first.getY() - 15 + mouseScroll * 16);
             int top_limit = gap + startY;
             // scrolling up
             if (mouseScroll < 0.0 && forsee_bottom_limit < bottom_limit)
@@ -143,11 +146,11 @@ public class TeleportScreen extends Screen {
         super.removed();
     }
 
-    private void drawFakeScrollBar(PoseStack stack) {
+    private void drawFakeScrollBar(GuiGraphics guiGraphics) {
 
         if (renderables.get(renderables.size() - 1) instanceof AbstractWidget last && renderables.get(0) instanceof AbstractWidget first) {
-            int top = first.y;
-            int bot = last.y + last.getHeight();
+            int top = first.getY();
+            int bot = last.getY() + last.getHeight();
 
             // get total size for buttons drawn
             float totalSize = (bot - top) + (gap);
@@ -171,9 +174,9 @@ public class TeleportScreen extends Screen {
                 // 0xff00ffff);
 
                 // draw a black background background
-                this.fillGradient(stack, width - startX, startY, width, startY + (int) containerSize, 0x80000000, 0x80222222);
+                guiGraphics.fillGradient(width - startX, startY, width, startY + (int) containerSize, 0x80000000, 0x80222222);
                 // Draw scrollbar
-                this.fillGradient(stack, width - startX, startY + (int) relativeScroll, width, startY + (int) relativeScroll + (int) sizeBar, 0x80ffffff,
+                guiGraphics.fillGradient(width - startX, startY + (int) relativeScroll, width, startY + (int) relativeScroll + (int) sizeBar, 0x80ffffff,
                         0x80222222);
             }
         }
@@ -183,9 +186,10 @@ public class TeleportScreen extends Screen {
 
         scrollbarscroll -= scroll * 16;
 
-        for (Widget widget : this.renderables) {
-            if (widget instanceof AbstractWidget button)
-                button.y += scroll * 16;
+        int delta = (int) (scroll * 16);
+        for (var renderable : this.renderables) {
+            if (renderable instanceof AbstractWidget button)
+                button.setY(button.getY() + delta);
         }
     }
 
@@ -215,9 +219,8 @@ public class TeleportScreen extends Screen {
                             : entry.isPublic ? ChatFormatting.LIGHT_PURPLE
                             : entry.hasTransmitter ? ChatFormatting.GREEN
                             : ChatFormatting.WHITE;
-            addRenderableWidget(new Button(central_offset + 5 + (extra_x * 120), 15 + (extra_y * 25), 110, 20,
-                    Component.literal(entry.entryName).setStyle(Style.EMPTY.withColor(TextColor.fromLegacyFormat(color)).
-                            withBold(entry.position.equals(ClientReferences.getClientPlayer().blockPosition()))), (button) -> {
+            addRenderableWidget(Button.builder(Component.literal(entry.entryName).setStyle(Style.EMPTY.withColor(TextColor.fromLegacyFormat(color)).
+                    withBold(entry.position.equals(ClientReferences.getClientPlayer().blockPosition()))), (button) -> {
 
                 if (entry.isMissingFromLocation) {
                     this.removed();
@@ -228,7 +231,7 @@ public class TeleportScreen extends Screen {
                     this.removed();
                     this.onClose();
                 }
-            }));
+            }).pos(central_offset + 5 + (extra_x * 120), 15 + (extra_y * 25)).size(110, 20).build());
 
             increment++;
 
@@ -243,7 +246,7 @@ public class TeleportScreen extends Screen {
             tunerPosition++;
 
         int centerx = Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2;
-        AbstractWidget button_left = new Button(centerx - 75 - 25, 5, 20, 20, Component.literal("<"), (button) -> {
+        AbstractWidget button_left = Button.builder(Component.literal("<"), (button) -> {
             if (visitedList.size() > 1) {
                 tunerPosition--;
 
@@ -256,9 +259,9 @@ public class TeleportScreen extends Screen {
             dimensionIndicator.setValue(dimensionId.location().getPath());
 
             initialize_pages();
-        });
+        }).pos(centerx - 75 - 25, 5).size(20, 20).build();
 
-        AbstractWidget button_right = new Button(centerx + 75 + 5, 5, 20, 20, Component.literal(">"), (button) -> {
+        AbstractWidget button_right = Button.builder(Component.literal(">"), (button) -> {
             if (visitedList.size() > 1) {
                 tunerPosition++;
 
@@ -272,7 +275,7 @@ public class TeleportScreen extends Screen {
 
             initialize_pages();
 
-        });
+        }).pos(centerx + 75 + 5, 5).size(20, 20).build();
 
         unscrollables.add(button_left);
         unscrollables.add(button_right);

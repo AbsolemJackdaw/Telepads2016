@@ -1,6 +1,6 @@
 package subaraki.telepads.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -45,29 +45,29 @@ public class MissingEntryScreen extends Screen {
 
         int x = 120;
         int y = 20;
-        this.addRenderableWidget(new Button(centerX - x - 10, centerY + y, x, y, Component.translatable(textTeleportAnyway), button -> {
+        this.addRenderableWidget(Button.builder(Component.translatable(textTeleportAnyway), button -> {
             NetworkHandler.NETWORK.sendToServer(new SPacketTeleport(minecraft.player.blockPosition(), missingEntry, false));
             this.removed();
             this.onClose();
-        }));
+        }).pos(centerX - x - 10, centerY + y).size(x, y).build());
 
-        this.addRenderableWidget(new Button(centerX + 10, centerY + y, x, y, Component.translatable(textForget), button -> {
+        this.addRenderableWidget(Button.builder(Component.translatable(textForget), button -> {
             NetworkHandler.NETWORK.sendToServer(new SPacketRemoveEntry(missingEntry));
             this.removed();
             this.onClose();
-        }));
+        }).pos(centerX + 10, centerY + y).size(x, y).build());
 
     }
 
     @Override
-    public void render(PoseStack stack, int mouse_x, int mouse_y, float partialTicks) {
+    public void render(GuiGraphics guiGraphics, int mouse_x, int mouse_y, float partialTicks) {
 
-        this.renderBackground(stack);
+        this.renderBackground(guiGraphics);
 
-        super.render(stack, mouse_x, mouse_y, partialTicks);
+        super.render(guiGraphics, mouse_x, mouse_y, partialTicks);
 
         int half = font.width(textInformation) / 2;
-        font.drawShadow(stack, textInformation, centerX - half, centerY - 30, 0xff99bb);
+        guiGraphics.drawString(font, textInformation, centerX - half, centerY - 30, 0xff99bb, true);
     }
 
 }
