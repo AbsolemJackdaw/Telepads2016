@@ -2,8 +2,8 @@ package subaraki.telepads.tileentity.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Quaternion;
+import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -81,19 +81,19 @@ public class TileEntityTelepadRenderer implements BlockEntityRenderer<TileEntity
 
             switch (te.getUpgradeRotation()) {
                 case 0 -> {
-                    stack.mulPose(new Quaternion(0, 0, 0, true));
+                    stack.mulPose(Axis.YP.rotationDegrees(0));
                     stack.translate(0f, 0, 0f);
                 }
                 case 1 -> {
-                    stack.mulPose(new Quaternion(0, -90, 0, true));
+                    stack.mulPose(Axis.YP.rotationDegrees(-90));
                     stack.translate(-0.1f, 0, 0f);
                 }
                 case 2 -> {
-                    stack.mulPose(new Quaternion(0, 180, 0, true));
+                    stack.mulPose(Axis.YP.rotationDegrees(180));
                     stack.translate(-0.2f, 0, 0.2f);
                 }
                 default -> {// also case 3
-                    stack.mulPose(new Quaternion(0, 90, 0, true));
+                    stack.mulPose(Axis.YP.rotationDegrees(90));
                     stack.translate(0f, 0, 0.2f);
                 }
             }
