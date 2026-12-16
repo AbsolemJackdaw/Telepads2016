@@ -10,8 +10,8 @@ modId="telepads" #mandatory
 version="${file.jarVersion}" #mandatory
 displayName="Telepads" #mandatory
 displayURL="https://www.curseforge.com/minecraft/mc-mods/telepad" #optional
-credits="Subaraki, Commoble for debugging purposes, BugTesting by StrickerRocker , Darkhax for helping back in 2014" #optional
-authors="Subaraki" #optional
+credits="1.20.1 port, full credit goes to GameKuchen" #optional
+authors="Subaraki/Absolem Jackdaw" #optional
 description='''
 
 '''

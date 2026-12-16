@@ -2,6 +2,7 @@ plugins {
     id 'eclipse'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '6.0.+'
+    id 'net.darkhax.curseforgegradle' version '1.1.18' apply false
 }
 
 apply from: 'https://raw.githubusercontent.com/SizableShrimp/Forge-Class-Remapper/main/classremapper.gradle'
@@ -10,7 +11,7 @@ repositories {
     mavenCentral()
 }
 
-version = '1.20.1-6.1.0.1'
+version = '1.20.1-7.0.0'
 group = 'subaraki' // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 
 base {
@@ -74,11 +75,11 @@ jar {
     manifest {
         attributes([
             "Specification-Title": "telepads",
-            "Specification-Vendor": "subaraki",
+            "Specification-Vendor": "absolemjackdaw",
             "Specification-Version": "1", // We are version 1 of ourselves
             "Implementation-Title": project.name,
             "Implementation-Version": "${version}",
-            "Implementation-Vendor" :"subaraki",
+            "Implementation-Vendor" :"absolemjackdaw",
             "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
@@ -104,4 +105,18 @@ publishing {
             url "file:///${project.projectDir}/mcmodsrepo"
         }
     }
+}
+
+
+tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    group = "publishing"
+    apiToken = findProperty('cf_api_token')
+    def mainFile = upload(236879, layout.buildDirectory.file("libs/${base.archivesName.get()}-${version}.jar"))
+    mainFile.displayName = "telepads-forge-1.20.1-7.0.0"
+    mainFile.releaseType = "release"
+    mainFile.changelog = "1.20.1 update by GameKuchen"
+    mainFile.changelogType = 'markdown'
+    mainFile.addJavaVersion("Java 21")
+    mainFile.addGameVersion("1.20.1", "Client", "Server")
+    mainFile.addModLoader("forge")
 }
