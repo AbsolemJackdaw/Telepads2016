@@ -2,7 +2,7 @@ package subaraki.telepads.tileentity.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -54,7 +54,7 @@ public class ModelTelepad extends Model {
 
         for (int index = 1; index < 5; index++) {
             matrixStackIn.pushPose();
-            matrixStackIn.mulPose(new Quaternion(0, 90 * index, 0, true));
+            matrixStackIn.mulPose(Axis.YP.rotationDegrees(90 * index));
             legPartRight.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, r, g, b, 1.0F);
             legPartLeft.render(matrixStackIn, bufferIn, packedLightIn, packedOverlayIn, r, g, b, 1.0F);
             matrixStackIn.popPose();

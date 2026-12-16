@@ -1,12 +1,12 @@
 package subaraki.telepads.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
@@ -71,9 +71,9 @@ public class NameTelepadScreen extends Screen {
         TelepadData.get(minecraft.player).ifPresent(data -> {
             if (!data.getWhitelist().isEmpty()) {
                 showSharing = true;
-                this.addRenderableWidget(new Button(centerX - 40, centerY + 20, 45, 20, Component.translatable(textShare), b -> {
+                this.addRenderableWidget(Button.builder(Component.translatable(textShare), b -> {
                     share = !share;
-                }));
+                }).pos(centerX - 40, centerY + 20).size(45, 20).build());
 
             }
         });
@@ -85,9 +85,9 @@ public class NameTelepadScreen extends Screen {
         textfieldBox.setBordered(true);
         textfieldBox.setEditable(true);
         textfieldBox.setCanLoseFocus(false);
-        textfieldBox.setFocus(true);
+        textfieldBox.setFocused(true);
 
-        ResourceLocation resLoc = minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(minecraft.level.getBiome(minecraft.player.blockPosition()).value());
+        ResourceLocation resLoc = minecraft.level.registryAccess().registryOrThrow(Registries.BIOME).getKey(minecraft.level.getBiome(minecraft.player.blockPosition()).value());
 
         String biome_name = "biome." + resLoc.getNamespace() + "." + resLoc.getPath(); //biome names are present in lang files under biome.modname.biomename
         Component biome = Component.translatable(biome_name);
@@ -99,21 +99,21 @@ public class NameTelepadScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 
-        this.renderBackground(matrixStack);
+        this.renderBackground(guiGraphics);
 
-        super.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(guiGraphics, mouseX, mouseY, partialTicks);
 
-        textfieldBox.render(matrixStack, mouseX, mouseY, partialTicks);
+        textfieldBox.render(guiGraphics, mouseX, mouseY, partialTicks);
 
         if (showSharing)
             this.sharing = share ? textConfirmShare : textNegateShare;
 
-        font.drawShadow(matrixStack, sharing, centerX - font.width(sharing) / 2 + 30, centerY + 27, 0xafafaf);
-        font.drawShadow(matrixStack, textEnter, centerX - font.width(textEnter) / 2, centerY, 0xffffff);
-        font.drawShadow(matrixStack, textNameYourPad + textfieldBox.getValue(), centerX - font.width(textNameYourPad + textfieldBox.getValue()) / 2,
-                centerY - textFieldHeight, 0xff0000);
+        guiGraphics.drawString(font, sharing, centerX - font.width(sharing) / 2 + 30, centerY + 27, 0xafafaf, true);
+        guiGraphics.drawString(font, textEnter, centerX - font.width(textEnter) / 2, centerY, 0xffffff, true);
+        guiGraphics.drawString(font, textNameYourPad + textfieldBox.getValue(), centerX - font.width(textNameYourPad + textfieldBox.getValue()) / 2,
+                centerY - textFieldHeight, 0xff0000, true);
     }
 
     @Override

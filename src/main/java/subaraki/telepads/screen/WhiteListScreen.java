@@ -1,10 +1,8 @@
 package subaraki.telepads.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
@@ -39,15 +37,11 @@ public class WhiteListScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack stack, int x, int y, float partialTicks) {
+    public void render(GuiGraphics guiGraphics, int x, int y, float partialTicks) {
 
-        this.renderBackground(stack);
+        this.renderBackground(guiGraphics);
 
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, BACKGROUND);
-
-        blit(stack, centerX - textureWidth / 2, centerY - textureHeight / 2, 0, 0, textureWidth, textureHeight);
+        guiGraphics.blit(BACKGROUND, centerX - textureWidth / 2, centerY - textureHeight / 2, 0, 0, textureWidth, textureHeight);
 
         // tiny hack to better control the suggestion text.
         if (!textfield.getValue().isEmpty())
@@ -55,10 +49,10 @@ public class WhiteListScreen extends Screen {
         else
             textfield.setSuggestion(suggestion);
 
-        super.render(stack, x, y, partialTicks);
+        super.render(guiGraphics, x, y, partialTicks);
 
         for (int i = 0; i < 9; i++) {
-            font.drawShadow(stack, "-", centerX - 62, centerY - 47 + (i * 13), 0x888888);
+            guiGraphics.drawString(font, "-", centerX - 62, centerY - 47 + (i * 13), 0x888888, true);
 
         }
         TelepadData.get(ClientReferences.getClientPlayer()).ifPresent(data -> {
@@ -66,14 +60,14 @@ public class WhiteListScreen extends Screen {
             if (!data.getWhitelist().isEmpty()) {
                 int index = 0;
                 for (String name : data.getWhitelist().keySet()) {
-                    font.drawShadow(stack, name, centerX - 54, centerY - 48 + (index++ * 10), 0xeeeeee);
+                    guiGraphics.drawString(font, name, centerX - 54, centerY - 48 + (index++ * 10), 0xeeeeee, true);
                 }
 
             }
 
-            font.drawShadow(stack, data.getWhitelist().size() + "/9", centerX + 45, centerY - 50, 0x002222);
+            guiGraphics.drawString(font, data.getWhitelist().size() + "/9", centerX + 45, centerY - 50, 0x002222, true);
 
-            font.drawShadow(stack, "<add,remove>[playername]", centerX - 65, centerY + 69, 0x555555);
+            guiGraphics.drawString(font, "<add,remove>[playername]", centerX - 65, centerY + 69, 0x555555, true);
 
         });
     }
@@ -119,7 +113,7 @@ public class WhiteListScreen extends Screen {
         // player names must be between 3 and 16 characters, our command 'remove' is the
         // longest word, space included gives 23 characters max
         textfield.setMaxLength(23);
-        textfield.setFocus(true);
+        textfield.setFocused(true);
         textfield.setEditable(true);
         addRenderableWidget(textfield);
     }
